@@ -13,7 +13,7 @@ pub fn parse_template(input: &str) -> Result<Vec<AstNode>> {
     Ok(nodes)
 }
 
-fn parse_block<'a>(mut input: &'a str, stop_tokens: &[&str]) -> Result<(Vec<AstNode>, &'a str, Option<&'a str>)> {
+fn parse_block<'a>(mut input: &'a str, stop_tokens: &[&'a str]) -> Result<(Vec<AstNode>, &'a str, Option<&'a str>)> {
     let mut nodes = Vec::new();
     while !input.is_empty() {
         if let Some(stop) = stop_tokens.iter().find(|token| input.starts_with(**token)) {
@@ -142,3 +142,4 @@ mod tests {
         assert!(matches!(&else_branch[0], AstNode::Repeat { count, .. } if *count == 2));
     }
 }
+

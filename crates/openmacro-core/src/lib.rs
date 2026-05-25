@@ -4,10 +4,10 @@
 //! Lua scripting, snippet storage, and text injection.
 
 pub mod keyboard;
-// pub mod engine;
-// pub mod dsl;
-// pub mod lua;
-// pub mod store;
+pub mod engine;
+pub mod dsl;
+pub mod lua;
+pub mod store;
 pub mod inject;
 
 use anyhow::Result;
@@ -51,3 +51,4 @@ pub fn run_engine() -> Result<EngineHandle> {
         task,
     })
 }
+
