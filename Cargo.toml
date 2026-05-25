@@ -38,9 +38,11 @@ async-trait = "0.1"
 reqwest = { version = "0.12", features = ["json"] }
 windows = { version = "0.58", features = [
     "Win32_UI_Input",
+    "Win32_UI_Input_KeyboardAndMouse",
     "Win32_UI_WindowsAndMessaging",
     "Win32_Foundation",
     "Win32_System_LibraryLoader",
+    "Win32_System_Threading",
 ] }
 
 # Internal crates
