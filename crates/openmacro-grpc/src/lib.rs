@@ -6,3 +6,6 @@
 pub mod proto {
     tonic::include_proto!("openmacro.v1");
 }
+
+pub mod server;
+pub mod services;

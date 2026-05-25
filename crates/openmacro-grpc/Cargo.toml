@@ -9,9 +9,12 @@ description = "gRPC server and protobuf definitions for OpenMacro"
 tonic = { workspace = true }
 prost = { workspace = true }
 tokio = { workspace = true }
+tokio-stream = { version = "0.1", features = ["sync"] }
 openmacro-core = { workspace = true }
 anyhow = { workspace = true }
 thiserror = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
 
 [build-dependencies]
 tonic-build = { workspace = true }
