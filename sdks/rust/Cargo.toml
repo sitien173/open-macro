@@ -13,3 +13,5 @@ tonic = { workspace = true }
 prost = { workspace = true }
 tokio = { workspace = true }
 thiserror = { workspace = true }
+tokio-stream = "0.1"
+openmacro-grpc = { workspace = true }
