@@ -16,3 +16,5 @@
 
 export { OpenMacro } from './client';
 export type { OpenMacroClientOptions } from './client';
+export { SnippetsApi } from './snippets';
+export { ExpansionsApi } from './expansions';

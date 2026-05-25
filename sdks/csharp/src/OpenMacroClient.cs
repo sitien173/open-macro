@@ -35,11 +35,15 @@ public sealed class OpenMacroClient : IAsyncDisposable
 
     /// <summary>The options this client was created with.</summary>
     public OpenMacroClientOptions Options { get; }
+    public SnippetApi Snippets { get; }
+    public ExpansionApi Expansions { get; }
 
     private OpenMacroClient(GrpcChannel channel, OpenMacroClientOptions options)
     {
         _channel = channel;
         Options = options;
+        Snippets = new SnippetApi(channel, options);
+        Expansions = new ExpansionApi(channel, options);
     }
 
     /// <summary>

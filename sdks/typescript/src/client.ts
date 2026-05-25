@@ -1,9 +1,6 @@
-/**
- * OpenMacro SDK Client
- *
- * Main entry-point for the TypeScript SDK. Phase 4 will add real gRPC
- * service stubs once the proto-generated code is wired in.
- */
+import * as grpc from '@grpc/grpc-js';
+import { ExpansionsApi } from './expansions';
+import { SnippetsApi } from './snippets';
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -30,8 +27,19 @@ export class OpenMacro {
   /** The resolved endpoint this client is targeting. */
   readonly endpoint: string;
 
+  readonly snippets: SnippetsApi;
+  readonly expansions: ExpansionsApi;
+  private readonly channel: grpc.Channel;
+
   private constructor(options: OpenMacroClientOptions) {
     this.endpoint = options.endpoint;
+    const address = options.endpoint.replace(/^https?:\/\//, '');
+    const creds = options.endpoint.startsWith('https://')
+      ? grpc.credentials.createSsl()
+      : grpc.credentials.createInsecure();
+    this.channel = grpc.createChannel(address, creds);
+    this.snippets = new SnippetsApi(this.channel, options.defaultDeadlineMs ?? 5000);
+    this.expansions = new ExpansionsApi(this.channel, options.defaultDeadlineMs ?? 5000);
   }
 
   /**
@@ -48,6 +56,6 @@ export class OpenMacro {
    * Gracefully close the client and release resources.
    */
   close(): void {
-    // Phase 4: close gRPC channel.
+    this.channel.close();
   }
 }
