@@ -1,1 +1,0 @@
-{"rustc":8891013984288978370,"features":"","declared_features":"","target":0,"profile":0,"path":0,"deps":[[8520300126860023267,"build_script_build",false,16900192220645649409]],"local":[{"RerunIfChanged":{"output":"debug\\build\\erased-serde-89cd9d5398d2341d\\output","paths":["build.rs"]}}],"rustflags":[],"config":0,"compile_kind":0}
