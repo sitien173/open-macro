@@ -19,3 +19,11 @@ uuid = { workspace = true }
 [build-dependencies]
 tonic-build = { workspace = true }
 protoc-bin-vendored = { workspace = true }
+
+[[test]]
+name = "integration"
+path = "../../tests/integration/grpc_tests.rs"
+
+[dev-dependencies]
+openmacro-sdk = { path = "../../sdks/rust" }
+tokio = { workspace = true }
