@@ -37,7 +37,9 @@ impl OpenMacroGrpcServer {
             .add_service(ExpansionServiceServer::new(ExpansionServiceImpl::new(
                 self.state.clone(),
             )))
-            .add_service(SyncServiceServer::new(SyncServiceImpl))
+            .add_service(SyncServiceServer::new(SyncServiceImpl::new(
+                self.state.clone(),
+            )))
             .add_service(EngineServiceServer::new(EngineServiceImpl::new(self.state)))
             .serve(addr)
             .await

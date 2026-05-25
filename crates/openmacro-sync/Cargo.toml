@@ -5,6 +5,10 @@ edition.workspace = true
 license.workspace = true
 description = "Sync adapters for OpenMacro: GitHub Gist, S3, REST API"
 
+[features]
+default = []
+s3 = ["dep:aws-sdk-s3"]
+
 [dependencies]
 tokio = { workspace = true }
 serde = { workspace = true }
@@ -15,4 +19,5 @@ chrono = { workspace = true }
 anyhow = { workspace = true }
 thiserror = { workspace = true }
 async-trait = { workspace = true }
+aws-sdk-s3 = { workspace = true, optional = true }
 openmacro-core = { workspace = true }
