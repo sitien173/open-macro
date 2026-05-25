@@ -1,0 +1,258 @@
+syntax = "proto3";
+package openmacro.v1;
+
+// ─── Empty message (replaces google.protobuf.Empty) ─────────────────────
+message Empty {}
+
+// ─── Snippet Management ───────────────────────
+service SnippetService {
+  rpc CreateSnippet(CreateSnippetRequest) returns (Snippet);
+  rpc GetSnippet(GetSnippetRequest) returns (Snippet);
+  rpc ListSnippets(ListSnippetsRequest) returns (ListSnippetsResponse);
+  rpc UpdateSnippet(UpdateSnippetRequest) returns (Snippet);
+  rpc DeleteSnippet(DeleteSnippetRequest) returns (Empty);
+  rpc ImportSnippets(ImportRequest) returns (ImportResponse);
+  rpc ExportSnippets(ExportRequest) returns (ExportResponse);
+}
+
+// ─── Group Management ─────────────────────────
+service GroupService {
+  rpc CreateGroup(CreateGroupRequest) returns (Group);
+  rpc ListGroups(ListGroupsRequest) returns (ListGroupsResponse);
+  rpc UpdateGroup(UpdateGroupRequest) returns (Group);
+  rpc DeleteGroup(DeleteGroupRequest) returns (Empty);
+  rpc SetGroupEnabled(SetGroupEnabledRequest) returns (Group);
+}
+
+// ─── Expansion Control ───────────────────────
+service ExpansionService {
+  rpc TriggerExpansion(TriggerRequest) returns (TriggerResponse);
+  rpc PreviewExpansion(PreviewRequest) returns (PreviewResponse);
+  rpc WatchExpansions(WatchRequest) returns (stream ExpansionEvent);
+}
+
+// ─── Sync Control ─────────────────────────────
+service SyncService {
+  rpc GetSyncStatus(Empty) returns (SyncStatusResponse);
+  rpc TriggerSync(TriggerSyncRequest) returns (SyncResult);
+  rpc SetSyncAdapter(SetAdapterRequest) returns (SyncStatusResponse);
+}
+
+// ─── Engine Control ───────────────────────────
+service EngineService {
+  rpc GetStatus(Empty) returns (EngineStatus);
+  rpc Pause(Empty) returns (EngineStatus);
+  rpc Resume(Empty) returns (EngineStatus);
+  rpc Reload(Empty) returns (EngineStatus);
+}
+
+// ─── Enums ────────────────────────────────────
+enum ContentType {
+  PLAIN = 0;
+  HTML = 1;
+  MARKDOWN = 2;
+}
+
+enum FieldType {
+  TEXT = 0;
+  DROPDOWN = 1;
+  TOGGLE = 2;
+  DATE = 3;
+}
+
+enum EngineState {
+  RUNNING = 0;
+  PAUSED = 1;
+  STOPPED = 2;
+}
+
+enum AdapterType {
+  NONE = 0;
+  GITHUB_GIST = 1;
+  S3 = 2;
+  REST_API = 3;
+}
+
+// ─── Core Messages ───────────────────────────
+message FormField {
+  string name = 1;
+  string label = 2;
+  FieldType field_type = 3;
+  string default_value = 4;
+  repeated string options = 5;
+}
+
+message SnippetBody {
+  ContentType content_type = 1;
+  string template = 2;
+  string lua_script = 3;
+  repeated FormField form_fields = 4;
+}
+
+message Snippet {
+  string id = 1;
+  string trigger = 2;
+  string label = 3;
+  string group_id = 4;
+  SnippetBody body = 5;
+  bool enabled = 6;
+  int64 created_at = 7;
+  int64 updated_at = 8;
+  map<string, string> metadata = 9;
+}
+
+message Group {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  bool enabled = 4;
+  int32 snippet_count = 5;
+}
+
+message ExpansionEvent {
+  string snippet_id = 1;
+  string trigger = 2;
+  string expanded_text = 3;
+  string target_app = 4;
+  int64 timestamp = 5;
+  map<string, string> form_values = 6;
+}
+
+message EngineStatus {
+  EngineState state = 1;
+  int64 uptime_seconds = 2;
+  int32 active_snippets = 3;
+  int32 active_groups = 4;
+}
+
+message SyncStatusResponse {
+  AdapterType adapter = 1;
+  bool connected = 2;
+  int64 last_synced_at = 3;
+  string error_message = 4;
+}
+
+message SyncResult {
+  bool success = 1;
+  int32 pushed_count = 2;
+  int32 pulled_count = 3;
+  int32 conflict_count = 4;
+  string error_message = 5;
+}
+
+// ─── Request/Response Messages ───────────────
+message CreateSnippetRequest {
+  string trigger = 1;
+  string label = 2;
+  string group_id = 3;
+  SnippetBody body = 4;
+  map<string, string> metadata = 5;
+}
+
+message GetSnippetRequest {
+  string id = 1;
+}
+
+message ListSnippetsRequest {
+  string group_id = 1;
+  bool include_disabled = 2;
+}
+
+message ListSnippetsResponse {
+  repeated Snippet snippets = 1;
+}
+
+message UpdateSnippetRequest {
+  string id = 1;
+  string trigger = 2;
+  string label = 3;
+  string group_id = 4;
+  SnippetBody body = 5;
+  bool enabled = 6;
+  map<string, string> metadata = 7;
+}
+
+message DeleteSnippetRequest {
+  string id = 1;
+}
+
+message ImportRequest {
+  string yaml_content = 1;
+  string target_group_id = 2;
+}
+
+message ImportResponse {
+  int32 imported_count = 1;
+  int32 skipped_count = 2;
+  repeated string errors = 3;
+}
+
+message ExportRequest {
+  string group_id = 1;
+}
+
+message ExportResponse {
+  string yaml_content = 1;
+}
+
+message CreateGroupRequest {
+  string name = 1;
+  string description = 2;
+}
+
+message ListGroupsRequest {
+  bool include_disabled = 1;
+}
+
+message ListGroupsResponse {
+  repeated Group groups = 1;
+}
+
+message UpdateGroupRequest {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+}
+
+message DeleteGroupRequest {
+  string id = 1;
+}
+
+message SetGroupEnabledRequest {
+  string id = 1;
+  bool enabled = 2;
+}
+
+message TriggerRequest {
+  string snippet_id = 1;
+  map<string, string> form_values = 2;
+}
+
+message TriggerResponse {
+  string expanded_text = 1;
+  bool success = 2;
+  string error_message = 3;
+}
+
+message PreviewRequest {
+  string snippet_id = 1;
+  map<string, string> form_values = 2;
+}
+
+message PreviewResponse {
+  string expanded_text = 1;
+  ContentType content_type = 2;
+}
+
+message WatchRequest {
+  string group_id = 1;
+}
+
+message TriggerSyncRequest {
+  bool force = 1;
+}
+
+message SetAdapterRequest {
+  AdapterType adapter = 1;
+  map<string, string> config = 2;
+}

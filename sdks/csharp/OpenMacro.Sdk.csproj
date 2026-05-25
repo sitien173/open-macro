@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>OpenMacro.Sdk</RootNamespace>
+    <AssemblyName>OpenMacro.Sdk</AssemblyName>
+    <Version>0.1.0</Version>
+    <Authors>OpenMacro Contributors</Authors>
+    <Description>C# SDK for OpenMacro — Programmable Text Macro Engine</Description>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/openmacro/openmacro</RepositoryUrl>
+    <PackageTags>openmacro;text-expansion;macro;grpc;automation</PackageTags>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!-- gRPC / Protobuf dependencies -->
+  <ItemGroup>
+    <PackageReference Include="Google.Protobuf" Version="3.27.0" />
+    <PackageReference Include="Grpc.Net.Client" Version="2.63.0" />
+    <PackageReference Include="Grpc.Tools" Version="2.63.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+</Project>

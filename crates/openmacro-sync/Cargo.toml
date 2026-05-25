@@ -1,0 +1,18 @@
+[package]
+name = "openmacro-sync"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Sync adapters for OpenMacro: GitHub Gist, S3, REST API"
+
+[dependencies]
+tokio = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+serde_yaml = { workspace = true }
+reqwest = { workspace = true }
+chrono = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+async-trait = { workspace = true }
+openmacro-core = { workspace = true }

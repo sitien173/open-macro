@@ -1,0 +1,49 @@
+[workspace]
+members = [
+    "crates/openmacro-core",
+    "crates/openmacro-grpc",
+    "crates/openmacro-sync",
+    "crates/openmacro-daemon",
+    "sdks/rust",
+]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/openmacro/openmacro"
+
+[workspace.dependencies]
+tokio = { version = "1", features = ["full"] }
+tonic = "0.12"
+prost = "0.13"
+prost-types = "0.13"
+tonic-build = "0.12"
+protoc-bin-vendored = "3"
+mlua = { version = "0.10", features = ["lua54", "vendored", "serialize"] }
+nom = "7"
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_yaml = "0.9"
+serde_json = "1"
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+arboard = "3"
+anyhow = "1"
+thiserror = "2"
+async-trait = "0.1"
+reqwest = { version = "0.12", features = ["json"] }
+windows = { version = "0.58", features = [
+    "Win32_UI_Input",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_Foundation",
+    "Win32_System_LibraryLoader",
+] }
+
+# Internal crates
+openmacro-core = { path = "crates/openmacro-core" }
+openmacro-grpc = { path = "crates/openmacro-grpc" }
+openmacro-sync = { path = "crates/openmacro-sync" }

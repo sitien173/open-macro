@@ -1,0 +1,15 @@
+[package]
+name = "openmacro-sdk"
+version = "0.1.0"
+edition = "2021"
+description = "Rust SDK for OpenMacro - Programmable Text Macro Engine"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/openmacro/openmacro"
+keywords = ["macro", "text-expansion", "automation", "grpc"]
+categories = ["api-bindings", "development-tools"]
+
+[dependencies]
+tonic = { workspace = true }
+prost = { workspace = true }
+tokio = { workspace = true }
+thiserror = { workspace = true }

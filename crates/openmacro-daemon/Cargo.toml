@@ -1,0 +1,15 @@
+[package]
+name = "openmacro-daemon"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "OpenMacro background daemon: keyboard monitor, gRPC server, sync scheduler"
+
+[dependencies]
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+anyhow = { workspace = true }
+openmacro-core = { workspace = true }
+openmacro-grpc = { path = "../openmacro-grpc" }
+openmacro-sync = { workspace = true }

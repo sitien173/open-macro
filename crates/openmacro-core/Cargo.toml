@@ -1,0 +1,21 @@
+[package]
+name = "openmacro-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Core engine for OpenMacro: keyboard monitoring, text expansion, DSL, Lua scripting"
+
+[dependencies]
+tokio = { workspace = true }
+mlua = { workspace = true }
+nom = { workspace = true }
+rusqlite = { workspace = true }
+serde = { workspace = true }
+serde_yaml = { workspace = true }
+serde_json = { workspace = true }
+chrono = { workspace = true }
+uuid = { workspace = true }
+arboard = { workspace = true }
+anyhow = { workspace = true }
+thiserror = { workspace = true }
+windows = { workspace = true }
