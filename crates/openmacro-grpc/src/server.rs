@@ -1,4 +1,5 @@
 use std::net::SocketAddr;
+use std::future::Future;
 
 use tonic::transport::Server;
 
@@ -27,6 +28,18 @@ impl OpenMacroGrpcServer {
     }
 
     pub async fn serve(self, addr: SocketAddr) -> Result<(), tonic::transport::Error> {
+        self.serve_with_shutdown(addr, async { std::future::pending::<()>().await })
+            .await
+    }
+
+    pub async fn serve_with_shutdown<F>(
+        self,
+        addr: SocketAddr,
+        shutdown: F,
+    ) -> Result<(), tonic::transport::Error>
+    where
+        F: Future<Output = ()> + Send + 'static,
+    {
         Server::builder()
             .add_service(SnippetServiceServer::new(SnippetServiceImpl::new(
                 self.state.clone(),
@@ -41,7 +54,7 @@ impl OpenMacroGrpcServer {
                 self.state.clone(),
             )))
             .add_service(EngineServiceServer::new(EngineServiceImpl::new(self.state)))
-            .serve(addr)
+            .serve_with_shutdown(addr, shutdown)
             .await
     }
 }

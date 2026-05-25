@@ -1,160 +1,56 @@
 # OpenMacro
 
-> **Fully open-source, Windows-native text macro engine — Rust + Tauri with first-class gRPC SDKs**
+[![License](https://img.shields.io/badge/License-MIT%2FApache--2.0-blue.svg)](#license)
+[![Rust](https://github.com/openmacro/openmacro/actions/workflows/ci.yml/badge.svg)](https://github.com/openmacro/openmacro/actions)
 
-[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](LICENSE-MIT)
-[![Rust](https://img.shields.io/badge/rust-1.78%2B-orange.svg)](https://www.rust-lang.org/)
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)](#)
-
-OpenMacro is a developer-first text expansion tool. Type a short trigger phrase (e.g. `;sig`) in **any Windows application** and it expands to fully templated text — including dynamic variables, form fields, and Lua scripting.
-
-What sets OpenMacro apart is its **gRPC-powered SDK layer**: connect to the running daemon from Rust, TypeScript, or C# to create snippets programmatically, trigger expansions, and stream real-time events.
-
----
+**OpenMacro** is a fully open-source, Windows-native text macro engine built with Rust, Tauri, and React. It acts as a developer-first alternative to tools like Text Blaze, differentiated by first-class gRPC-powered SDKs for Rust, TypeScript, and C#.
 
 ## Features
 
-- 🚀 **Sub-50ms expansion latency** — RawInput API keyboard monitor, no polling
-- ✍️ **Rich DSL** — `{date}`, `{clipboard}`, `{form:name}`, conditionals, loops, computed fields
-- 🔭 **Lua scripting** — sandboxed Lua 5.4 with a `ctx` API for power users
-- 🗄️ **SQLite storage** — fast CRUD with YAML export for portability
-- 🔌 **gRPC SDKs** — Rust, TypeScript, and C# clients with streaming support
-- 🔄 **Sync adapters** — GitHub Gist, S3 / S3-compatible, REST API
-- 🖥️ **Native GUI** — Tauri desktop app with dark-mode design system
-- 🔒 **Dual-licensed** — MIT OR Apache-2.0
-
----
+- **Global Text Expansion**: Type a trigger (e.g., `;sig`) in *any* Windows application to instantly expand it to pre-defined text.
+- **Dynamic DSL & Lua Scripting**: Write simple `{variables}` or complex Lua logic to generate dynamic responses.
+- **Interactive Forms**: Pop-up forms appear automatically when expanding macros that require variable inputs.
+- **Developer SDKs**: Fully control the engine, subscribe to real-time expansion events, and manage snippets via strongly-typed gRPC SDKs.
+- **Pluggable Sync**: Keep your snippets backed up and synced via GitHub Gists, S3/MinIO, or custom REST webhooks.
 
 ## Architecture
 
-```
-Tauri GUI (WebView2)
-       │
-       ▼
-Core Engine (Rust)
-  ├── Keyboard Monitor  (RawInput API)
-  ├── Expansion Engine  (DSL + Lua sandbox)
-  ├── Snippet Store     (SQLite + YAML)
-  └── Sync Adapters     (Gist / S3 / REST)
-       │
-       ▼
-gRPC Server :50051
-  ├── SnippetService
-  ├── GroupService
-  ├── ExpansionService
-  ├── SyncService
-  └── EngineService
-       │
-  ┌────┴────────────────┐
-  │                     │
-Rust SDK          TypeScript SDK     C# SDK
-```
+OpenMacro consists of two primary applications:
+1. **OpenMacro Daemon (`openmacro-daemon`)**: A lightweight (< 15MB) background Rust process that uses the Windows `RawInput` API to monitor keystrokes, process snippet expansions, and host the gRPC SDK server on port `50051`.
+2. **OpenMacro GUI**: A modern React application running on Tauri that provides a beautiful interface to edit snippets, configure sync adapters, and manage groups.
 
----
+## Getting Started
 
-## Quickstart
+### Installation
+*(Pre-compiled binaries coming soon)*
 
-> **Prerequisites:** Rust 1.78+, Windows 10/11
-
+To build from source:
 ```bash
-# Clone the repo
-git clone https://github.com/openmacro/openmacro
+# Clone the repository
+git clone https://github.com/openmacro/openmacro.git
 cd openmacro
 
-# Build the workspace
-cargo build --workspace
+# Build the background daemon
+cargo build --release -p openmacro-daemon
 
-# Run the daemon
-cargo run -p openmacro-daemon
+# Build and run the Tauri GUI
+cd app
+npm install
+npm run tauri build
 ```
 
-The daemon listens on `localhost:50051` by default.
+### Quickstart
 
----
+1. Launch the `openmacro-daemon`. It will automatically start listening on `localhost:50051`.
+2. Open the OpenMacro Tauri app from your system tray.
+3. Create a new snippet with the trigger `;hello` and the body `Hello, {date}!`.
+4. Open Notepad (or any text editor) and type `;hello`. It will instantly be replaced by `Hello, 2026-05-25!`.
 
-## SDK Examples
+## Documentation
 
-### Rust SDK
-
-```rust
-use openmacro_sdk::Client;
-
-#[tokio::main]
-async fn main() -> anyhow::Result<()> {
-    let client = Client::connect("http://localhost:50051").await?;
-    println!("Connected to {}", client.endpoint());
-    Ok(())
-}
-```
-
-### TypeScript SDK
-
-```typescript
-import { OpenMacro } from '@openmacro/sdk';
-
-const client = await OpenMacro.connect('localhost:50051');
-console.log('Connected to', client.endpoint);
-client.close();
-```
-
-### C# SDK
-
-```csharp
-using OpenMacro.Sdk;
-
-await using var client = await OpenMacroClient.ConnectAsync("http://localhost:50051");
-Console.WriteLine($"Connected to {client.Options.Endpoint}");
-```
-
----
-
-## Snippet DSL
-
-```
-{date}                    → 2026-05-25
-{date:format=YYYY/MM/DD}  → 2026/05/25
-{clipboard}               → current clipboard
-{cursor}                  → places cursor here
-
-{form:name}               → text input
-{form:color|red|blue}     → dropdown
-{form:urgent?}            → toggle
-
-{if:form:urgent?}⚠️ URGENT{/if}
-{upper:{form:name}}       → UPPERCASED INPUT
-```
-
-Full reference: [docs/dsl-reference.md](docs/dsl-reference.md) *(coming in Phase 7)*
-
----
-
-## Project Status
-
-| Phase | Description | Status |
-|-------|-------------|--------|
-| 1 | Workspace Scaffolding & Core Skeleton | ✅ Complete |
-| 2 | Keyboard Monitor & Text Injection | 🔜 Pending |
-| 3 | Snippet Store & DSL Parser | 🔜 Pending |
-| 4 | gRPC Server & SDK Clients | 🔜 Pending |
-| 5 | Tauri Desktop GUI | 🔜 Pending |
-| 6 | Sync Adapters | 🔜 Pending |
-| 7 | Daemon Assembly, Polish & Release | 🔜 Pending |
-
----
-
-## Contributing
-
-Contributions are welcome! Please read the design document at
-[docs/plans/2026-05-25-openmacro-design.md](docs/plans/2026-05-25-openmacro-design.md)
-before submitting a PR.
-
----
+- [DSL Syntax Reference](docs/dsl-reference.md): Learn how to use `{variables}`, conditionals, loops, and form fields.
+- [SDK Developer Guide](docs/sdk-guide.md): Learn how to programmatically control OpenMacro using Rust, TypeScript, or C#.
 
 ## License
 
-Licensed under either of:
-
-- [MIT License](LICENSE-MIT)
-- [Apache License, Version 2.0](LICENSE-APACHE)
-
-at your option.
+This project is dual-licensed under both the MIT License and the Apache License (Version 2.0).
