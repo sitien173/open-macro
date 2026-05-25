@@ -191,32 +191,28 @@
 
 ---
 
-## Phase 5: Tauri Desktop GUI
+## Phase 5: Tauri Desktop GUI (React)
 
-**Owner:** `gemini`
+**Owner:** `agy` (via `openmcp`)
 
-**Goal:** Build the Tauri desktop application with a polished, modern UI: snippet editor, group management, settings page, form popup, and system tray. Communicates with the daemon via Tauri commands.
+**Goal:** Build the Tauri desktop application implementing the React-based UI prototype provided by the design team (`openmacro.zip`). The UI must pixel-perfectly match the prototype while using production-ready React tooling (e.g., Vite) rather than in-browser Babel compilation.
 
 **Files:**
 - Modify: `app/src-tauri/src/main.rs` — Tauri commands wrapping core engine
 - Modify: `app/src-tauri/tauri.conf.json` — window config, system tray, permissions
-- Modify: `app/src/index.html` — app shell with navigation
-- Modify: `app/src/index.css` — full design system (dark mode, glassmorphism, tokens)
-- Modify: `app/src/app.js` — router, state management, Tauri IPC
-- Create: `app/src/pages/editor.js` — snippet editor with DSL syntax highlighting
-- Create: `app/src/pages/groups.js` — group list with enable/disable toggles
-- Create: `app/src/pages/settings.js` — sync config, engine settings, hotkeys
-- Create: `app/src/pages/forms.js` — form popup renderer (text, dropdown, toggle, date)
-- Create: `app/src/components/sidebar.js` — navigation sidebar
-- Create: `app/src/components/snippet-card.js` — snippet list item
-- Create: `app/src/components/search.js` — global snippet search
-- Create: `app/src/components/toast.js` — notification toasts
+- Create/Modify: `app/package.json` & `app/vite.config.js` — Vite + React setup
+- Create/Modify: `app/src/main.jsx` — React entry point
+- Create/Modify: `app/src/App.jsx` — Router, theme state, layout shell (from `app.jsx` prototype)
+- Create: `app/src/components/*` — Shared components (Topbar, Sidebar, TweaksPanel, WinWindow, FormPopup)
+- Create: `app/src/pages/*` — Screens (Library, Editor, Log, Sdk, Sync, Settings)
+- Modify: `app/src/index.css` — Design tokens and global styles (from `styles.css`)
 
 **Tasks:**
-1. Design and implement the CSS design system: dark theme, color tokens, typography (Inter font), glassmorphism panels, micro-animations, responsive layout.
-2. Build the snippet editor page: create/edit snippets with DSL template editor (syntax-highlighted textarea), form field builder, content type selector, trigger input with validation.
-3. Build the group management page and settings page (sync adapter config, engine controls, hotkey customization), and the system tray icon with pause/resume/quit.
-4. Build the form popup: a floating window that appears on trigger, renders form fields dynamically, submits values back to the engine, and injects the result.
+1. Initialize a Vite + React project inside the `app/` directory (replacing the vanilla scaffold). Update `tauri.conf.json` to point to the Vite dev server (`http://localhost:5173`) and dist folder.
+2. Port the CSS design system from `openmacro.zip/openmacro/project/app/styles.css` into the project.
+3. Port the React prototype components (`OpenMacro.html` and the `.jsx` files) into production-ready React components (removing Babel standalone and global `window.*` hacks).
+4. Implement the screens: Snippet Library, Editor (with syntax highlighting), Settings, and the Form Fill Popup overlay.
+5. Wire the React frontend to the Tauri Rust backend commands for real data (Snippets, Groups, Engine status).
 
 **Acceptance Criteria:**
 - App launches from system tray, main window opens on tray icon click

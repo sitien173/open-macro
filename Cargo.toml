@@ -5,6 +5,7 @@ members = [
     "crates/openmacro-sync",
     "crates/openmacro-daemon",
     "sdks/rust",
+    "app/src-tauri",
 ]
 resolver = "2"
 

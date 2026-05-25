@@ -68,7 +68,7 @@
 | **Snippet Store** | SQLite + flat files | CRUD snippets, groups, metadata. Files for portability |
 | **gRPC Server** | `tonic` (Rust) | Exposes all engine operations to SDKs |
 | **Sync Adapters** | Trait-based plugins | GitHub Gist, S3, REST API backends |
-| **GUI** | Tauri + WebView2 | Snippet editor, settings, form popups |
+| **GUI** | Tauri + React (Vite) | Snippet editor, settings, form popups |
 
 ### Data Flow: Snippet Expansion
 
@@ -502,13 +502,18 @@ OpenMacro/
 │   └── src/                      # Web frontend (HTML/CSS/JS)
 │       ├── index.html
 │       ├── index.css
-│       ├── app.js
+│       ├── main.jsx
+│       ├── App.jsx
+│       ├── components/
 │       ├── pages/
-│       │   ├── editor.js         # Snippet editor
-│       │   ├── groups.js         # Group management
-│       │   ├── settings.js       # Settings page
-│       │   └── forms.js          # Form popup renderer
-│       └── components/
+│       │   ├── Library.jsx
+│       │   ├── Editor.jsx
+│       │   ├── Log.jsx
+│       │   ├── Sdk.jsx
+│       │   ├── Sync.jsx
+│       │   └── Settings.jsx
+│       ├── package.json
+│       └── vite.config.js
 │
 ├── sdks/
 │   ├── rust/                     # openmacro-sdk (Rust)

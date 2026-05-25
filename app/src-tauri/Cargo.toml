@@ -14,14 +14,16 @@ path = "src/main.rs"
 tauri-build = { version = "1", features = [] }
 
 [dependencies]
-serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+openmacro-core = { path = "../../crates/openmacro-core" }
+serde = { workspace = true }
+serde_json = { workspace = true }
 tauri = { version = "1", features = [
     "shell-open",
     "system-tray",
     "window-all",
 ] }
-tokio = { version = "1", features = ["full"] }
-tracing = "0.1"
-tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-anyhow = "1"
+tokio = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+anyhow = { workspace = true }
+chrono = { workspace = true }

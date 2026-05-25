@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenMacro — Windows-native text macro engine</title>
+
+  <link rel="stylesheet" href="app/styles.css">
+
+  <!-- React + Babel pinned exactly. -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js"
+          integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L"
+          crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"
+          integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm"
+          crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js"
+          integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y"
+          crossorigin="anonymous"></script>
+
+  <style>
+    html, body, #root { height: 100%; margin: 0; }
+    body { background: #0a0a0a; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- Tweaks panel (must come before app.jsx) -->
+  <script type="text/babel" src="tweaks-panel.jsx"></script>
+
+  <!-- OpenMacro app sources -->
+  <script type="text/babel" src="app/icons.jsx"></script>
+  <script type="text/babel" src="app/data.jsx"></script>
+  <script type="text/babel" src="app/shell.jsx"></script>
+  <script type="text/babel" src="app/library.jsx"></script>
+  <script type="text/babel" src="app/editor.jsx"></script>
+  <script type="text/babel" src="app/popup.jsx"></script>
+  <script type="text/babel" src="app/log.jsx"></script>
+  <script type="text/babel" src="app/sdk.jsx"></script>
+  <script type="text/babel" src="app/sync.jsx"></script>
+  <script type="text/babel" src="app/settings.jsx"></script>
+  <script type="text/babel" src="app/app.jsx"></script>
+</body>
+</html>
