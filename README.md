@@ -1,56 +1,96 @@
 # OpenMacro
 
-[![License](https://img.shields.io/badge/License-MIT%2FApache--2.0-blue.svg)](#license)
-[![Rust](https://github.com/openmacro/openmacro/actions/workflows/ci.yml/badge.svg)](https://github.com/openmacro/openmacro/actions)
+[![License](https://img.shields.io/badge/License-MIT%20OR%20Apache--2.0-blue.svg)](#license)
 
-**OpenMacro** is a fully open-source, Windows-native text macro engine built with Rust, Tauri, and React. It acts as a developer-first alternative to tools like Text Blaze, differentiated by first-class gRPC-powered SDKs for Rust, TypeScript, and C#.
+**OpenMacro** is an open-source, Windows-native text macro engine written in Rust. It expands triggers like `;sig` into dynamic text in any application, with a developer-first gRPC API and SDKs for Rust, TypeScript, and C#.
 
 ## Features
 
-- **Global Text Expansion**: Type a trigger (e.g., `;sig`) in *any* Windows application to instantly expand it to pre-defined text.
-- **Dynamic DSL & Lua Scripting**: Write simple `{variables}` or complex Lua logic to generate dynamic responses.
-- **Interactive Forms**: Pop-up forms appear automatically when expanding macros that require variable inputs.
-- **Developer SDKs**: Fully control the engine, subscribe to real-time expansion events, and manage snippets via strongly-typed gRPC SDKs.
-- **Pluggable Sync**: Keep your snippets backed up and synced via GitHub Gists, S3/MinIO, or custom REST webhooks.
+- **Global text expansion** via the Windows `RawInput` API — works in any app that accepts keyboard input.
+- **DSL templates** with variables (`{date}`, `{clipboard}`), conditionals, loops, and computed expressions. Falls back to a sandboxed Lua runtime (`mlua`) for advanced logic.
+- **Interactive form popups** for snippets that require user input at expansion time.
+- **gRPC API** on `localhost:50051` with five services: `Snippet`, `Group`, `Expansion`, `Engine`, `Sync`.
+- **SDKs** in Rust, TypeScript, and C# — full CRUD plus `WatchExpansions` streaming.
+- **Pluggable sync** to GitHub Gist, S3 (and S3-compatible stores), or a generic REST endpoint.
+- **Tauri desktop GUI** (React + Vite) for managing snippets, groups, and sync settings.
 
 ## Architecture
 
-OpenMacro consists of two primary applications:
-1. **OpenMacro Daemon (`openmacro-daemon`)**: A lightweight (< 15MB) background Rust process that uses the Windows `RawInput` API to monitor keystrokes, process snippet expansions, and host the gRPC SDK server on port `50051`.
-2. **OpenMacro GUI**: A modern React application running on Tauri that provides a beautiful interface to edit snippets, configure sync adapters, and manage groups.
+OpenMacro ships as two binaries backed by a shared Rust workspace:
 
-## Getting Started
+| Component | Description |
+|---|---|
+| `openmacro-daemon` | Background process. Hosts the keyboard monitor, expansion engine, snippet store, gRPC server, and sync scheduler. |
+| OpenMacro GUI | Tauri + React app for editing snippets, configuring sync, and viewing expansion history. |
 
-### Installation
-*(Pre-compiled binaries coming soon)*
+Workspace crates:
 
-To build from source:
+- `openmacro-core` — keyboard monitor, DSL parser, Lua sandbox, snippet store (SQLite + YAML), text injection.
+- `openmacro-grpc` — `tonic` server and protobuf definitions (`openmacro.v1`).
+- `openmacro-sync` — `SyncAdapter` trait and Gist / S3 / REST implementations.
+- `openmacro-daemon` — daemon entry point with CLI, config, logging, and Windows auto-start.
+
+## Build from Source
+
+Requirements: Rust (stable), Node.js 18+, .NET 8 SDK (for the C# SDK), Windows 10/11.
+
 ```bash
-# Clone the repository
 git clone https://github.com/openmacro/openmacro.git
 cd openmacro
 
-# Build the background daemon
+# Build the daemon
 cargo build --release -p openmacro-daemon
 
-# Build and run the Tauri GUI
+# Build the desktop app (from the app/ directory)
 cd app
 npm install
 npm run tauri build
 ```
 
-### Quickstart
+## Run the Daemon
 
-1. Launch the `openmacro-daemon`. It will automatically start listening on `localhost:50051`.
-2. Open the OpenMacro Tauri app from your system tray.
-3. Create a new snippet with the trigger `;hello` and the body `Hello, {date}!`.
-4. Open Notepad (or any text editor) and type `;hello`. It will instantly be replaced by `Hello, 2026-05-25!`.
+```bash
+# Default port 50051; config at %USERPROFILE%\.openmacro\config.toml
+cargo run --release -p openmacro-daemon
+
+# Override port or config path
+openmacro-daemon --port 50051 --config path\to\config.toml --verbose
+```
+
+Set `OPENMACRO_DISABLE_KEYBOARD=1` to start without the global keyboard hook (useful for SDK integration tests).
+
+## Quickstart
+
+1. Start `openmacro-daemon`. The gRPC server listens on `localhost:50051`.
+2. Launch the desktop app (`npm run tauri dev` from `app/`, or the built binary).
+3. Create a snippet — trigger `;hello`, body `Hello, {date}!`.
+4. Type `;hello` in any text field; the daemon expands it to `Hello, 2026-05-26!`.
+
+## SDK Example
+
+```typescript
+import { OpenMacro } from '@openmacro/sdk';
+
+const client = await OpenMacro.connect('localhost:50051');
+
+await client.snippets.create({
+  trigger: ';meeting',
+  body: { template: 'Meeting on {date} with {form:attendees}' },
+});
+
+client.expansions.watch((event) => {
+  console.log(`Expanded ${event.trigger} in ${event.targetApp}`);
+});
+```
+
+See the SDK guide for Rust and C# equivalents.
 
 ## Documentation
 
-- [DSL Syntax Reference](docs/dsl-reference.md): Learn how to use `{variables}`, conditionals, loops, and form fields.
-- [SDK Developer Guide](docs/sdk-guide.md): Learn how to programmatically control OpenMacro using Rust, TypeScript, or C#.
+- [DSL Reference](docs/dsl-reference.md) — variables, conditionals, loops, form fields, Lua escape hatch.
+- [SDK Guide](docs/sdk-guide.md) — installation and end-to-end examples for all three SDKs.
+- [Design Doc](docs/plans/2026-05-25-openmacro-design.md) — full architecture and protocol reference.
 
 ## License
 
-This project is dual-licensed under both the MIT License and the Apache License (Version 2.0).
+Dual-licensed under [MIT](LICENSE-MIT) and [Apache 2.0](LICENSE-APACHE). Choose whichever fits your project.

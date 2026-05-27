@@ -25,7 +25,7 @@
 | Create | docs/dsl-reference.md | Wrote exhaustive reference for OpenMacro DSL |
 
 ## Commits
-- phase-7.all-tasks: Pending commit
+- phase-7.all-tasks: 7d1f094 phase-7: daemon assembly and polish
 
 ## Review
 - Spec Status: PASS
